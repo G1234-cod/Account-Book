@@ -98,8 +98,17 @@
 | 部署物：systemd（单 worker、TZ、权限）、Nginx（限流、上传不限大小、HTTPS/HSTS） | `deploy/*` | 按 `deploy/README.md` 执行 |
 | 验收指标（P95<300ms、对账<0.5%、抽检改错<10%、告警≤1h） | 压测/试点记录 | **待 M5 在真实服务器与试点月验收** |
 
-## 5. 尚未完成的 M5 门禁（需用户侧材料/时间）
+## 5. M5 进展与剩余门禁
+
+已完成（2026-12-27）：
+
+- 已部署到实际服务器 `/opt/account-book`：`systemctl is-active ledger` = active，`uvicorn --workers 1` 单 worker，调度器已启动（Asia/Shanghai 04:00/04:05/04:10 + 每小时告警）。
+- Nginx 站点 `app.gyx-a.cn` 已启用（复用通配证书 `/etc/nginx/cert/wildcard.gyx-a.cn.*`，限流/上传不限大小/SPA fallback/manifest MIME 已配置）；外部验证 `/health`、`/`、PWA 资源、未登录 401、登录后 `/stats/monthly` 通过。
+- 生产 `.env` 已生成随机 `API_KEY`、`SESSION_SECRET` 与 PWA 访问口令哈希（文件权限 600，不入 git）。
+
+仍待用户侧材料/时间：
 
 1. 真机 `.pk` 备份包复核解析（当前仅同构夹具验证）。
-2. 服务器实际部署（占位域名/证书/SMTP/WebDAV 账号由用户提供后替换）。
-3. 故障演练与试点 ≥ 1 个完整自然月（含至少 1 次月末 CSV 对账、4 次周度抽检）。
+2. 在 PWA 设置页填入实际 WebDAV 地址/账号并保存；在服务器 `.env` 填入 `SMTP_*` 后重启服务并做邮件告警演练（当前 `email_configured=false`，仅日志 + PWA 横幅）。
+3. 按 `deploy/README.md` 完成手机端 OCR 模式与「全自动记账」配置，产生真实账单并首轮同步。
+4. 试点 ≥ 1 个完整自然月（至少 1 次月末 CSV 对账、4 次周度抽检）并记录 §10.6 指标。
