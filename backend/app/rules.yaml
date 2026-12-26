@@ -1,0 +1,163 @@
+version: 3
+meta:
+  updated_at: "2026-12-27"
+  description: "server-side classification rules; hot-reload on change"
+
+# 交易类型规则：priority 升序，命中即停；direction: out | in | any
+tx_type_rules:
+  - id: tx_refund
+    priority: 5
+    direction: in
+    keywords: [退款, 退回, 退货退款, 退款成功]
+    tx_type: refund
+  - id: tx_income_salary
+    priority: 10
+    direction: in
+    keywords: [工资, 薪资, 奖金, 绩效, 兼职, 生活费]
+    tx_type: income
+  - id: tx_split_in
+    priority: 15
+    direction: in
+    keywords: [AA, 回款, 报销, 分摊, 垫付回款, 收款]
+    tx_type: split_in
+  - id: tx_repay
+    priority: 18
+    direction: in
+    keywords: [还你, 还我, 归还借款, 还款给我]
+    tx_type: repay
+  - id: tx_lend
+    priority: 20
+    direction: out
+    keywords: [借出, 借给, 垫付, 代垫]
+    tx_type: lend
+  - id: tx_classmate_daifu
+    priority: 22
+    direction: out
+    keywords: [同学代付, 代付饭钱]
+    tx_type: expense
+    note: "同学代付"
+  - id: tx_transfer
+    priority: 25
+    direction: any
+    keywords: [花呗, 信用卡, 白条, 还款, 家用, 给家里, 零钱通, 零钱提现, 提现]
+    tx_type: transfer
+
+# L0 强特征关键词：priority 升序；同 priority 按命中关键词长度降序；exclude 任一命中则跳过该条
+l0_rules:
+  - id: l0_meal_meituan
+    priority: 10
+    category: meal
+    keywords: [美团外卖, 到店餐饮, 外卖, 美食, 套餐, 食堂, 餐厅, 饭店, 快餐, 肯德基, 麦当劳, 汉堡, 披萨, 兰州拉面, 沙县小吃]
+    exclude: [奶茶, 咖啡, 零食, 超市, 便利店]
+  - id: l0_snack_coffee
+    priority: 20
+    category: snack
+    keywords: [咖啡, 瑞幸, 库迪, 星巴克, Manner, 蜜雪冰城, 奶茶, 霸王茶姬, 喜茶, 奈雪, 古茗, 茶百道, 沪上阿姨, 零食, 夜宵]
+    exclude: [咖啡机, 咖啡豆, 咖啡杯]
+  - id: l0_medical
+    priority: 20
+    category: medical
+    keywords: [药房, 药店, 医院, 诊所, 体检, 挂号, 买药]
+    exclude: []
+  - id: l0_transport
+    priority: 20
+    category: transport
+    keywords: [滴滴, 高德打车, 地铁, 公交, "12306", 哈啰, 美团骑行, 青桔, 铁路, 火车票, 机票]
+    exclude: []
+  - id: l0_ai_infra
+    priority: 20
+    category: ai_infra
+    keywords: [阿里云, 腾讯云, OpenAI, DeepSeek, Anthropic, Claude, Cloudflare, GitHub, SiliconFlow, 通义, 智谱, API充值, 域名, 服务器]
+    exclude: []
+  - id: l0_housing
+    priority: 20
+    category: housing
+    keywords: [房租, 租金, 房东, 水费, 电费, 燃气费, 物业费, 宽带, 话费, 流量充值]
+    exclude: []
+  - id: l0_social
+    priority: 25
+    category: social
+    keywords: [猫眼, 电影票, 电影, KTV, 足疗, 门票, 景区, 剧本杀, 酒店, 游戏, Steam, 请客, 红包]
+    exclude: []
+  - id: l0_learning
+    priority: 25
+    category: learning
+    keywords: [书籍, 图书, 课程, 网课, 报名费, 考试费, 教材, 网课会员]
+    exclude: []
+  - id: l0_shopping
+    priority: 30
+    category: shopping
+    keywords: [便利店, 超市, 百货, 果蔬, 罗森, 全家, "711", "7-Eleven", 盒马, 永辉, 沃尔玛, 山姆, 日用品, 数码配件]
+    exclude: []
+
+# L1 由数据库表 payee_mappings 管理（见 DDL），此处仅作首次迁移种子参考，运行时加载器忽略此键、不自动写入
+l1_defaults:
+  - channel: ""
+    raw_payee: "房东"
+    alias: "房东"
+    default_tx_type: expense
+    default_category: housing
+    sub_tag: ""
+    priority: 10
+
+# L2 全天候时间兜底（按顺序匹配，金额区间为分，含端点）
+l2_windows:
+  - id: l2_breakfast_early
+    start: "04:00"
+    end: "05:59"
+    amount_min_cents: 100
+    amount_max_cents: 2000
+    category: meal
+    sub_tag: breakfast
+  - id: l2_breakfast
+    start: "06:00"
+    end: "09:59"
+    amount_min_cents: 100
+    amount_max_cents: 2000
+    category: meal
+    sub_tag: breakfast
+  - id: l2_lunch
+    start: "10:00"
+    end: "14:29"
+    amount_min_cents: 800
+    amount_max_cents: 4500
+    category: meal
+    sub_tag: lunch
+  - id: l2_afternoon_snack
+    start: "14:30"
+    end: "16:59"
+    amount_min_cents: 500
+    amount_max_cents: 3500
+    category: snack
+    sub_tag: ""
+  - id: l2_dinner
+    start: "17:00"
+    end: "21:29"
+    amount_min_cents: 800
+    amount_max_cents: 5000
+    category: meal
+    sub_tag: dinner
+  - id: l2_late_snack
+    start: "21:30"
+    end: "03:59"
+    amount_min_cents: 500
+    amount_max_cents: 3500
+    category: snack
+    sub_tag: ""
+
+meal_sub_tag_windows:
+  - sub_tag: breakfast
+    start: "04:00"
+    end: "09:59"
+  - sub_tag: lunch
+    start: "10:00"
+    end: "14:29"
+  - sub_tag: dinner
+    start: "17:00"
+    end: "21:29"
+
+# L3 默认兜底
+l3_default:
+  category: other
+  sub_tag: ""
+  is_low_confidence: true

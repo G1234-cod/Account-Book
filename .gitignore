@@ -1,0 +1,25 @@
+# local / runtime
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+backend/data/
+*.db
+*.db-wal
+*.db-shm
+
+# secrets & private material (never commit)
+服务器.txt
+.env
+.env.*
+
+# reference material kept outside the repo content
+AutoAccounting-4.0.1-Stable.20260216_0950/
+AutoRule-0.0.6/
+app-release-signed.apk
+.workbuddy/
+
+# frontend
+frontend/node_modules/
+frontend/dist/
+frontend/.vite/

@@ -1,0 +1,24 @@
+[Unit]
+Description=Auto Ledger (personal automatic bookkeeping backend + PWA)
+After=network.target
+
+[Service]
+Type=simple
+User=ledger
+Group=ledger
+WorkingDirectory=/opt/account-book/backend
+EnvironmentFile=/opt/account-book/.env
+Environment=TZ=Asia/Shanghai
+# IMPORTANT: single worker -- APScheduler runs in-process; multiple workers would duplicate cron jobs.
+ExecStart=/opt/account-book/.venv/bin/uvicorn app.main:app --host 127.0.0.1 --port 8000 --workers 1
+Restart=always
+RestartSec=3
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/opt/account-book/backend/data
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target
