@@ -9,6 +9,7 @@ Group=ledger
 WorkingDirectory=/opt/account-book/backend
 EnvironmentFile=/opt/account-book/.env
 Environment=TZ=Asia/Shanghai
+Environment=PYTHONDONTWRITEBYTECODE=1
 # IMPORTANT: single worker -- APScheduler runs in-process; multiple workers would duplicate cron jobs.
 ExecStart=/opt/account-book/.venv/bin/uvicorn app.main:app --host 127.0.0.1 --port 8000 --workers 1
 Restart=always
